@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Коробка с сюрпризом</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(160deg, #fdf3f6 0%, #f2ecff 100%);
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+    overflow: hidden;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 6vw, 54px);
+    text-align: center;
+    letter-spacing: 2px;
+    color: #7a2c4e;
+    text-shadow: 0 2px 0 rgba(255,255,255,.8);
+  }
+
+  /* ---------- Сцена с коробкой ---------- */
+  .scene {
+    position: relative;
+    width: 260px;
+    height: 300px;
+    cursor: pointer;
+    user-select: none;
+    margin-top: 20px;
+  }
+
+  .box {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 200px;
+    height: 140px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #b0537f 0%, #933d68 100%);
+    border-radius: 0 0 14px 14px;
+    box-shadow: inset 0 -14px 24px rgba(0,0,0,.15), 0 18px 28px rgba(122,44,78,.25);
+    z-index: 3;
+  }
+  .box::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 100%;
+    background: linear-gradient(90deg, #ffd76a, #ffb62e);
+  }
+
+  .lid {
+    position: absolute;
+    left: 50%;
+    bottom: 132px;
+    width: 224px;
+    height: 40px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #c5658f, #a34a76);
+    border-radius: 8px;
+    box-shadow: inset 0 4px 10px rgba(255,255,255,.25);
+    z-index: 4;
+    transform-origin: 50% 100%;
+    transition: transform .6s cubic-bezier(.34,1.4,.5,1), opacity .6s;
+  }
+  .lid::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 100%;
+    background: linear-gradient(90deg, #ffd76a, #ffb62e);
+  }
+
+  .bow {
+    position: absolute;
+    left: 50%;
+    bottom: 168px;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 46px;
+    z-index: 5;
+    transition: transform .6s cubic-bezier(.34,1.4,.5,1), opacity .6s;
+  }
+  .bow::before, .bow::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    width: 40px;
+    height: 30px;
+    background: linear-gradient(90deg, #ffd76a, #ffb62e);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  .bow::before { left: 0;  transform: rotate(-18deg); }
+  .bow::after  { right: 0; transform: rotate(18deg); }
+  .bow .knot {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 22px;
+    background: #ffb62e;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2);
+  }
+
+  .scene.open .lid { transform: translateX(-50%) translateY(-120px) rotate(-18deg); opacity: 0; }
+  .scene.open .bow { transform: translateX(-50%) translateY(-150px) rotate(-12deg); opacity: 0; }
+  .scene.open .box { animation: squash .5s ease; }
+
+  @keyframes squash {
+    0%   { transform: translateX(-50%) scale(1); }
+    40%  { transform: translateX(-50%) scale(1.06, .92); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: -46px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 15px;
+    color: #9a5c7c;
+    opacity: .85;
+    animation: pulse 1.6s infinite ease-in-out;
+  }
+  @keyframes pulse { 50% { transform: translateX(-50%) scale(1.08); } }
+
+  /* ---------- Карточка ---------- */
+  .card {
+    position: absolute;
+    left: 50%;
+    bottom: 110px;
+    width: 250px;
+    padding: 20px 22px;
+    background: #fff;
+    border: 2px solid #ffd76a;
+    border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(122,44,78,.3);
+    text-align: left;
+    z-index: 6;
+    transform: translate(-50%, 0) scale(0);
+    opacity: 0;
+    transition: transform .55s cubic-bezier(.3,1.5,.55,1), opacity .35s;
+  }
+  .card.visible {
+    transform: translate(-50%, -120px) scale(1);
+    opacity: 1;
+    animation: float 3s infinite ease-in-out .6s;
+  }
+  @keyframes float {
+    0%, 100% { margin-bottom: 0; }
+    50%      { margin-bottom: 10px; }
+  }
+  .card .icon {
+    display: block;
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .card p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #4a2038;
+  }
+
+  /* ---------- Уведомление «подарок уже получен» ---------- */
+  .notice {
+    position: absolute;
+    left: 50%;
+    bottom: 215px;
+    transform: translateX(-50%) translateY(6px);
+    background: #7a2c4e;
+    color: #fff;
+    font-size: 15px;
+    padding: 10px 18px;
+    border-radius: 20px;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(122,44,78,.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s, transform .3s;
+    z-index: 20;
+  }
+  .notice.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---------- Конфетти ---------- */
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    left: 50%;
+    bottom: 140px;
+    pointer-events: none;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Коробка с сюрпризом<br>Трансформаторная будка</h1>
+
+  <div class="scene" id="scene">
+    <div class="notice" id="notice">Вы уже получили свой подарок 🎁</div>
+
+    <div class="card" id="card">
+      <span class="icon">🎲</span>
+      <p>Сертификат на Трансформационную игру номиналом 3000₽<br>1 месяц закрытой группы МАК</p>
+    </div>
+
+    <div class="box"></div>
+    <div class="lid"></div>
+    <div class="bow"><span class="knot"></span></div>
+
+    <div class="hint">Нажми на коробку 👇</div>
+  </div>
+
+<script>
+  const scene = document.getElementById('scene');
+  const card  = document.getElementById('card');
+  const notice = document.getElementById('notice');
+  const hint  = scene.querySelector('.hint');
+
+  let state = 'closed';   // closed -> open -> closed_and_locked
+  let noticeTimer;
+
+  function burstConfetti() {
+    const colors = ['#ffd76a', '#ff6b8a', '#7ec8e3', '#b5e48c', '#c9a7ff', '#ffb62e'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      scene.appendChild(c);
+
+      const angle = -90 + (Math.random() - 0.5) * 140;
+      const dist  = 120 + Math.random() * 160;
+      const rad   = angle * Math.PI / 180;
+      const dx    = Math.cos(rad) * dist;
+      const dy    = Math.sin(rad) * dist;
+      const rot   = (Math.random() - 0.5) * 720;
+
+      c.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 0 }
+      ], {
+        duration: 900 + Math.random() * 600,
+        easing: 'cubic-bezier(.2,.7,.4,1)'
+      }).onfinish = () => c.remove();
+    }
+  }
+
+  function showNotice() {
+    notice.classList.add('show');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => notice.classList.remove('show'), 2500);
+  }
+
+  scene.addEventListener('click', () => {
+    if (state === 'closed') {
+      // Первое нажатие — открываем
+      state = 'open';
+      hint.style.display = 'none';
+      scene.classList.add('open');
+      setTimeout(() => {
+        card.classList.add('visible');
+        burstConfetti();
+      }, 350);
+    } else if (state === 'open') {
+      // Второе нажатие — закрываем и запираем навсегда
+      state = 'closed_and_locked';
+      scene.classList.remove('open');
+      card.classList.remove('visible');
+    } else {
+      // Все нажатия после закрытия — только сообщение
+      showNotice();
+    }
+  });
+</script>
+</body>
+</html>
